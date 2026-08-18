@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emerson | PDF TO WORD</title>
+    <title>Emerson | PDF to Word Converter</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
@@ -14,89 +14,100 @@
                 extend: {
                     colors: {
                         emerson: {
-                            navy: '#002855',     /* Dark Primary Navy */
-                            blue: '#004B87',     /* Standard Emerson Blue */
-                            sky: '#0072CE',      /* Accent Sky Blue */
-                            light: '#F4F7FA',    /* Clean Background Light Gray */
-                            border: '#D1DCD6'    /* Subtle Border Gray */
+                            navy: '#001A36',     /* Deep Premium Navy */
+                            blue: '#004B87',     /* Corporate Emerson Blue */
+                            sky: '#0284C7',      /* Vibrant Sky Blue */
+                            hover: '#003663',    /* Darker Blue Hover */
+                            light: '#F8FAFC',    /* Ultra-clean Light Background */
+                            border: '#E2E8F0'    /* Subtle Card Border */
                         }
+                    },
+                    boxShadow: {
+                        'card': '0 10px 30px -5px rgba(0, 40, 85, 0.08), 0 4px 12px -2px rgba(0, 40, 85, 0.04)',
+                        'glow': '0 0 20px -3px rgba(2, 132, 199, 0.15)'
                     }
                 }
             }
         }
     </script>
     <style>
-        .drag-over { border-color: #0072CE !important; background-color: #EBF3FA !important; transform: scale(1.005); }
+        .drag-over { 
+            border-color: #0284C7 !important; 
+            background-color: #F0F9FF !important; 
+            transform: scale(1.01); 
+        }
     </style>
 </head>
-<body class="bg-emerson-light min-h-screen font-sans text-slate-800 flex flex-col justify-between">
+<body class="bg-emerson-light min-h-screen font-sans text-slate-800 flex flex-col justify-between antialiased selection:bg-emerson-sky selection:text-white">
     
-    <!-- Corporate Header Header -->
-    <header class="border-b border-slate-200 bg-emerson-navy text-white px-8 py-4 shadow-md flex items-center justify-between">
-        <div class="flex items-center gap-4 cursor-pointer" onclick="resetUI()">
-            <div class="bg-emerson-blue p-2.5 rounded-lg border border-white/20 shadow-sm">
-                <i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+    <!-- Corporate Header -->
+    <header class="border-b border-white/10 bg-emerson-navy text-white px-8 py-3.5 shadow-md flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-3.5 cursor-pointer group" onclick="resetUI()">
+            <div class="bg-emerson-blue p-2 rounded-lg border border-white/20 shadow-sm group-hover:bg-emerson-sky transition-colors duration-200">
+                <i data-lucide="file-text" class="w-5 h-5 text-white"></i>
             </div>
-            <div>
-                <span class="text-xl font-bold tracking-tight text-white block leading-tight">
+            <div class="flex flex-col">
+                <span class="text-lg font-black tracking-wider text-white leading-tight">
                     EMERSON
                 </span>
-                <span class="text-xs text-slate-300 font-medium tracking-wide">
+                <span class="text-[10px] text-slate-300 font-semibold tracking-widest uppercase">
                     TOOL
                 </span>
             </div>
         </div>
-      
     </header>
 
     <!-- Main Workspace -->
-    <main class="flex-1 flex flex-col items-center justify-center p-6 my-6">
+    <main class="flex-1 flex flex-col items-center justify-center p-6 my-4">
         
+        <!-- Header Section -->
         <div class="text-center max-w-2xl mb-8 space-y-2">
             <h1 class="text-3xl sm:text-4xl font-extrabold text-emerson-navy tracking-tight">
                 PDF to Word Converter
             </h1>
-            <p class="text-slate-600 text-base">
-                Convert PDFs to editable Word files with preserved formatting.
+            <p class="text-slate-600 text-base max-w-md mx-auto">
+                Convert your PDF documents into fully editable Word files while preserving structure and formatting.
             </p>
         </div>
 
         <!-- Central Conversion Card -->
-        <div class="w-full max-w-xl bg-white border border-slate-200 rounded-xl p-8 shadow-lg relative transition-all">
+        <div class="w-full max-w-xl bg-white border border-emerson-border rounded-2xl p-8 shadow-card relative transition-all duration-300">
             
             <!-- STATE 1: UPLOAD DROPZONE -->
             <div id="dropzoneState" class="space-y-6">
                 <div 
                     id="dropzone" 
                     onclick="document.getElementById('pdfFileInput').click()"
-                    class="border-2 border-dashed border-slate-300 hover:border-emerson-sky bg-slate-50/50 hover:bg-emerson-light rounded-xl p-10 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 group text-center"
+                    class="border-2 border-dashed border-slate-300 hover:border-emerson-sky bg-slate-50/70 hover:bg-sky-50/50 rounded-xl p-10 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 group text-center shadow-inner"
                 >
                     <input type="file" id="pdfFileInput" accept=".pdf" class="hidden" onchange="handleFileSelect(event)" />
                     
-                    <div class="p-4 bg-emerson-light border border-slate-200 group-hover:bg-white rounded-xl mb-3 group-hover:scale-105 transition-transform duration-200">
-                        <i data-lucide="upload-cloud" class="w-10 h-10 text-emerson-blue"></i>
+                    <div class="p-4 bg-white border border-slate-200 group-hover:border-emerson-sky/40 rounded-2xl mb-4 group-hover:scale-110 group-hover:shadow-glow transition-all duration-200 text-emerson-blue group-hover:text-emerson-sky">
+                        <i data-lucide="upload-cloud" class="w-10 h-10"></i>
                     </div>
                     
                     <p class="text-base font-bold text-slate-800 group-hover:text-emerson-navy mb-1">
                         Select PDF File or Drag & Drop Here
                     </p>
-                    <p class="text-xs text-slate-500">Supported format: PDF (.pdf) &bull; </p>
+                    <p class="text-xs text-slate-500 font-medium">
+                        Supported format: PDF (.pdf)
+                    </p>
                 </div>
             </div>
 
             <!-- STATE 2: FILE PREVIEW -->
             <div id="filePreviewState" class="hidden space-y-6">
-                <div class="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-xl">
                     <div class="flex items-center gap-4 overflow-hidden">
-                        <div class="p-3 bg-emerson-light border border-slate-200 text-emerson-blue rounded-lg">
+                        <div class="p-3 bg-white border border-slate-200 text-emerson-blue rounded-xl shadow-sm">
                             <i data-lucide="file-type-2" class="w-7 h-7"></i>
                         </div>
                         <div class="truncate">
                             <p id="fileNameText" class="font-bold text-slate-800 text-sm truncate">document.pdf</p>
-                            <p id="fileMetaText" class="text-xs text-slate-500">0 KB</p>
+                            <p id="fileMetaText" class="text-xs text-slate-500 font-medium">0 KB</p>
                         </div>
                     </div>
-                    <button onclick="resetUI()" class="p-2 text-slate-400 hover:text-red-600 hover:bg-slate-200/60 rounded-lg transition" title="Remove File">
+                    <button onclick="resetUI()" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Remove File">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -104,7 +115,7 @@
                 <button 
                     id="convertBtn" 
                     onclick="startConversionProcess()" 
-                    class="w-full py-3.5 bg-emerson-blue hover:bg-emerson-navy text-white font-bold text-base rounded-lg shadow flex items-center justify-center gap-2 transition cursor-pointer"
+                    class="w-full py-3.5 bg-emerson-blue hover:bg-emerson-hover text-white font-bold text-base rounded-xl shadow-md flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-[0.99]"
                 >
                     <span>Execute Conversion</span>
                     <i data-lucide="arrow-right" class="w-5 h-5"></i>
@@ -114,42 +125,42 @@
             <!-- STATE 3: CONVERTING ANIMATION -->
             <div id="convertingState" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-6">
                 <div class="relative flex items-center justify-center">
-                    <div class="w-16 h-16 border-4 border-slate-200 border-t-emerson-blue rounded-full animate-spin"></div>
-                    <i data-lucide="refresh-cw" class="w-6 h-6 text-emerson-blue absolute"></i>
+                    <div class="w-16 h-16 border-4 border-slate-100 border-t-emerson-sky rounded-full animate-spin"></div>
+                    <i data-lucide="refresh-cw" class="w-6 h-6 text-emerson-sky absolute animate-pulse"></i>
                 </div>
-                <div>
-                    <h3 class="text-lg font-bold text-slate-800 mb-1">Processing Document...</h3>
-                    <p id="conversionStepText" class="text-xs text-slate-500">Analyzing document structure & vector nodes...</p>
+                <div class="space-y-1">
+                    <h3 class="text-lg font-bold text-slate-800">Processing Document...</h3>
+                    <p id="conversionStepText" class="text-xs text-slate-500 font-medium">Analyzing document structure & vector nodes...</p>
                 </div>
             </div>
 
             <!-- STATE 4: SUCCESS / DOWNLOAD -->
-            <div id="successState" class="hidden py-6 flex flex-col items-center text-center space-y-6">
-                <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-full">
+            <div id="successState" class="hidden py-4 flex flex-col items-center text-center space-y-6">
+                <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-full shadow-sm">
                     <i data-lucide="check-circle-2" class="w-10 h-10"></i>
                 </div>
                 <div>
                     <h3 class="text-xl font-bold text-slate-800">Conversion Completed</h3>
-                    <p class="text-xs text-slate-500 mt-1">Your Word document is available for download below.</p>
+                    <p class="text-xs text-slate-500 font-medium mt-1">Your Word document is ready for download.</p>
                 </div>
 
                 <a 
                     id="downloadBtn" 
                     href="#" 
                     download 
-                    class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-lg shadow transition flex items-center justify-center gap-2"
+                    class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl shadow-md transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.99]"
                 >
                     <i data-lucide="download" class="w-5 h-5"></i>
                     <span>Download Converted File (.docx)</span>
                 </a>
 
-                <button onclick="resetUI()" class="text-xs font-semibold text-emerson-blue hover:underline transition">
+                <button onclick="resetUI()" class="text-xs font-semibold text-emerson-blue hover:text-emerson-sky hover:underline transition">
                     Convert Another File
                 </button>
             </div>
 
             <!-- ERROR DISPLAY -->
-            <div id="errorState" class="hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs flex items-center gap-3">
+            <div id="errorState" class="hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-3">
                 <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
                 <span id="errorMsgText">An internal processing error occurred.</span>
             </div>
@@ -157,14 +168,10 @@
         </div>
     </main>
 
-    <!-- Emerson Footer -->
-    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-        &copy; EEEC, PUNE. All rights reserved.
-    </footer>
 
     <!-- INTERACTIVE JAVASCRIPT LOGIC -->
     <script>
-        const API_BASE_URL = window.location.origin;;
+        const API_BASE_URL = window.location.origin;
         lucide.createIcons();
 
         let selectedFile = null;
@@ -287,4 +294,4 @@
         }
     </script>
 </body>
-</html>c:\Pavan projects\pdf-converter-project - Bakup\backend\main.py
+</html>
