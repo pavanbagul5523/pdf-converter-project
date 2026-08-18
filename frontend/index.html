@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emerson | PDF TO WORD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerson: {
+                            navy: '#002855',     /* Dark Primary Navy */
+                            blue: '#004B87',     /* Standard Emerson Blue */
+                            sky: '#0072CE',      /* Accent Sky Blue */
+                            light: '#F4F7FA',    /* Clean Background Light Gray */
+                            border: '#D1DCD6'    /* Subtle Border Gray */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .drag-over { border-color: #0072CE !important; background-color: #EBF3FA !important; transform: scale(1.005); }
+    </style>
+</head>
+<body class="bg-emerson-light min-h-screen font-sans text-slate-800 flex flex-col justify-between">
+    
+    <!-- Corporate Header Header -->
+    <header class="border-b border-slate-200 bg-emerson-navy text-white px-8 py-4 shadow-md flex items-center justify-between">
+        <div class="flex items-center gap-4 cursor-pointer" onclick="resetUI()">
+            <div class="bg-emerson-blue p-2.5 rounded-lg border border-white/20 shadow-sm">
+                <i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <span class="text-xl font-bold tracking-tight text-white block leading-tight">
+                    EMERSON
+                </span>
+                <span class="text-xs text-slate-300 font-medium tracking-wide">
+                    TOOL
+                </span>
+            </div>
+        </div>
+      
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col items-center justify-center p-6 my-6">
+        
+        <div class="text-center max-w-2xl mb-8 space-y-2">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-emerson-navy tracking-tight">
+                PDF to Word Converter
+            </h1>
+            <p class="text-slate-600 text-base">
+                Convert PDFs to editable Word files with preserved formatting.
+            </p>
+        </div>
+
+        <!-- Central Conversion Card -->
+        <div class="w-full max-w-xl bg-white border border-slate-200 rounded-xl p-8 shadow-lg relative transition-all">
+            
+            <!-- STATE 1: UPLOAD DROPZONE -->
+            <div id="dropzoneState" class="space-y-6">
+                <div 
+                    id="dropzone" 
+                    onclick="document.getElementById('pdfFileInput').click()"
+                    class="border-2 border-dashed border-slate-300 hover:border-emerson-sky bg-slate-50/50 hover:bg-emerson-light rounded-xl p-10 flex flex-col items-center justify-center cursor-pointer transition-all duration-200 group text-center"
+                >
+                    <input type="file" id="pdfFileInput" accept=".pdf" class="hidden" onchange="handleFileSelect(event)" />
+                    
+                    <div class="p-4 bg-emerson-light border border-slate-200 group-hover:bg-white rounded-xl mb-3 group-hover:scale-105 transition-transform duration-200">
+                        <i data-lucide="upload-cloud" class="w-10 h-10 text-emerson-blue"></i>
+                    </div>
+                    
+                    <p class="text-base font-bold text-slate-800 group-hover:text-emerson-navy mb-1">
+                        Select PDF File or Drag & Drop Here
+                    </p>
+                    <p class="text-xs text-slate-500">Supported format: PDF (.pdf) &bull; </p>
+                </div>
+            </div>
+
+            <!-- STATE 2: FILE PREVIEW -->
+            <div id="filePreviewState" class="hidden space-y-6">
+                <div class="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                    <div class="flex items-center gap-4 overflow-hidden">
+                        <div class="p-3 bg-emerson-light border border-slate-200 text-emerson-blue rounded-lg">
+                            <i data-lucide="file-type-2" class="w-7 h-7"></i>
+                        </div>
+                        <div class="truncate">
+                            <p id="fileNameText" class="font-bold text-slate-800 text-sm truncate">document.pdf</p>
+                            <p id="fileMetaText" class="text-xs text-slate-500">0 KB</p>
+                        </div>
+                    </div>
+                    <button onclick="resetUI()" class="p-2 text-slate-400 hover:text-red-600 hover:bg-slate-200/60 rounded-lg transition" title="Remove File">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <button 
+                    id="convertBtn" 
+                    onclick="startConversionProcess()" 
+                    class="w-full py-3.5 bg-emerson-blue hover:bg-emerson-navy text-white font-bold text-base rounded-lg shadow flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                    <span>Execute Conversion</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- STATE 3: CONVERTING ANIMATION -->
+            <div id="convertingState" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-6">
+                <div class="relative flex items-center justify-center">
+                    <div class="w-16 h-16 border-4 border-slate-200 border-t-emerson-blue rounded-full animate-spin"></div>
+                    <i data-lucide="refresh-cw" class="w-6 h-6 text-emerson-blue absolute"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-1">Processing Document...</h3>
+                    <p id="conversionStepText" class="text-xs text-slate-500">Analyzing document structure & vector nodes...</p>
+                </div>
+            </div>
+
+            <!-- STATE 4: SUCCESS / DOWNLOAD -->
+            <div id="successState" class="hidden py-6 flex flex-col items-center text-center space-y-6">
+                <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-full">
+                    <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800">Conversion Completed</h3>
+                    <p class="text-xs text-slate-500 mt-1">Your Word document is available for download below.</p>
+                </div>
+
+                <a 
+                    id="downloadBtn" 
+                    href="#" 
+                    download 
+                    class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-lg shadow transition flex items-center justify-center gap-2"
+                >
+                    <i data-lucide="download" class="w-5 h-5"></i>
+                    <span>Download Converted File (.docx)</span>
+                </a>
+
+                <button onclick="resetUI()" class="text-xs font-semibold text-emerson-blue hover:underline transition">
+                    Convert Another File
+                </button>
+            </div>
+
+            <!-- ERROR DISPLAY -->
+            <div id="errorState" class="hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs flex items-center gap-3">
+                <i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i>
+                <span id="errorMsgText">An internal processing error occurred.</span>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Emerson Footer -->
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+        &copy; EEEC, PUNE. All rights reserved.
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT LOGIC -->
+    <script>
+        const API_BASE_URL = window.location.origin;;
+        lucide.createIcons();
+
+        let selectedFile = null;
+
+        const dropzone = document.getElementById('dropzone');
+        const dropzoneState = document.getElementById('dropzoneState');
+        const filePreviewState = document.getElementById('filePreviewState');
+        const convertingState = document.getElementById('convertingState');
+        const successState = document.getElementById('successState');
+        const errorState = document.getElementById('errorState');
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropzone.classList.add('drag-over');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('drag-over');
+            }, false);
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0 && files[0].type === "application/pdf") {
+                setFile(files[0]);
+            } else {
+                showError("Invalid format. Please select a valid PDF file.");
+            }
+        });
+
+        function handleFileSelect(event) {
+            if (event.target.files.length > 0) {
+                setFile(event.target.files[0]);
+            }
+        }
+
+        function setFile(file) {
+            selectedFile = file;
+            document.getElementById('fileNameText').textContent = file.name;
+            document.getElementById('fileMetaText').textContent = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+            
+            dropzoneState.classList.add('hidden');
+            filePreviewState.classList.remove('hidden');
+            errorState.classList.add('hidden');
+        }
+
+        function resetUI() {
+            selectedFile = null;
+            document.getElementById('pdfFileInput').value = '';
+            
+            dropzoneState.classList.remove('hidden');
+            filePreviewState.classList.add('hidden');
+            convertingState.classList.add('hidden');
+            successState.classList.add('hidden');
+            errorState.classList.add('hidden');
+        }
+
+        function showError(msg) {
+            document.getElementById('errorMsgText').textContent = msg;
+            errorState.classList.remove('hidden');
+        }
+
+        async function startConversionProcess() {
+            if (!selectedFile) return;
+
+            filePreviewState.classList.add('hidden');
+            convertingState.classList.remove('hidden');
+            errorState.classList.add('hidden');
+
+            const steps = [
+                "Reading PDF layout structure...",
+                "Reconstructing paragraph vectors & tables...",
+                "Generating OpenXML Word document..."
+            ];
+            let stepIdx = 0;
+            const stepInterval = setInterval(() => {
+                stepIdx = (stepIdx + 1) % steps.length;
+                document.getElementById('conversionStepText').textContent = steps[stepIdx];
+            }, 1200);
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/convert`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                clearInterval(stepInterval);
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || 'Conversion failed');
+                }
+
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                
+                const downloadBtn = document.getElementById('downloadBtn');
+                downloadBtn.href = downloadUrl;
+                
+                const originalName = selectedFile.name.replace('.pdf', '');
+                downloadBtn.download = originalName + "_converted.docx";
+
+                convertingState.classList.add('hidden');
+                successState.classList.remove('hidden');
+
+            } catch (err) {
+                clearInterval(stepInterval);
+                convertingState.classList.add('hidden');
+                filePreviewState.classList.remove('hidden');
+                showError(err.message);
+            }
+        }
+    </script>
+</body>
+</html>c:\Pavan projects\pdf-converter-project - Bakup\backend\main.py
