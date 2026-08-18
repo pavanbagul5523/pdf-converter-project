@@ -5,7 +5,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from pdf2docx import Converter
+from fastapi.middleware.gzip import GZipMiddleware
 
 logging.basicConfig(
     level=logging.INFO,
@@ -14,6 +14,9 @@ logging.basicConfig(
 logger = logging.getLogger("EmersonPDFConverter")
 
 app = FastAPI(title="Emerson PDF Processing Utility")
+
+# Add GZip Middleware to compress responses and decrease loading time
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 app.add_middleware(
     CORSMiddleware,
@@ -39,6 +42,8 @@ def cleanup_temp_files(pdf_path: str, docx_path: str):
 
 def execute_pdf_conversion(pdf_path: str, docx_path: str):
     logger.info(f"Processing PDF conversion on: {pdf_path}")
+    # Lazy import inside execution to speed up app startup time
+    from pdf2docx import Converter
     cv = Converter(pdf_path)
     cv.convert(docx_path, start=0, end=None)
     cv.close()
